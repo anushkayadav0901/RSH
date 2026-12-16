@@ -25,7 +25,7 @@ export const GlobalSosWatcher = () => {
         if (loc.pathname.includes('/sos') || loc.pathname.includes('/admin')) return;
 
         const from = encodeURIComponent(loc.pathname + loc.search);
-        nav(`/app/sos?from=${from}${req.source === 'hardware' ? '&crash=1' : ''}`);
+        nav(`/app/sos?from=${from}${req.source === 'hardware' ? '&crash=1' : ''}${req.origin === 'simulation' ? '&simulation=1' : ''}${req.detectedAtMs ? '&detectedAt=' + req.detectedAtMs : ''}`);
       }
     });
   }, [user?.uid, loc.pathname, loc.search, nav]);

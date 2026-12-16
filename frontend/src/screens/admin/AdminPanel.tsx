@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router-dom';
+import { isDemoMode } from '../../app/env';
 import { useEffect, useState } from 'react';
 import { type HardwareSensorDoc, setHardwareSensor, startBackendSimulator } from '../../data/backendAdmin';
 import { useAuth } from '../../auth/AuthProvider';
@@ -7,6 +9,7 @@ import { detectCrash } from '../../features/sos/crashDetection';
 
 export const AdminPanel = () => {
   const { user } = useAuth();
+  const nav = useNavigate();
   const [engineOn, setEngineOn] = useState(false);
   const [speed, setSpeed] = useState(0);
   const [impact, setImpact] = useState(0.2);
@@ -18,7 +21,7 @@ export const AdminPanel = () => {
 
   // Run the global countdown engine
   useEffect(() => {
-    if (!engineOn) return;
+    if (!engineOn || isDemoMode) return;
     const unsub = startBackendSimulator();
     return () => unsub();
   }, [engineOn]);
@@ -38,7 +41,7 @@ export const AdminPanel = () => {
         isOnline: true
       };
       
-      await setHardwareSensor(uid, data);
+      if (!isDemoMode) await setHardwareSensor(uid, data);
 
       // Backend Crash Detection Logic
       // In a real system, the server processes the stream. Here, we do it in this interval.
@@ -54,6 +57,8 @@ export const AdminPanel = () => {
           status: 'countdown',
           severity: 'critical',
           source: 'hardware',
+          origin: 'simulation',
+          detectedAtMs: Date.now(),
           countdown: 8,
           location: { lat, lon },
           radiusKm: 2,
@@ -61,7 +66,8 @@ export const AdminPanel = () => {
 
         // Turn off engine temporarily to avoid spam
         setEngineOn(false);
-        alert('Backend Simulator: Crash Detected! SOS Triggered and Engine Paused.');
+        if (isDemoMode) nav('/app/sos?crash=1&simulation=1&from=%2Fapp');
+        else alert('Synthetic crash recorded. Engine paused.');
       }
 
     }, 2000);
@@ -78,7 +84,7 @@ export const AdminPanel = () => {
           </div>
           <div>
             <h1 className="text-xl font-black text-white">Hardware Simulator</h1>
-            <p className="text-xs text-white/40">Backend Emergency Engine</p>
+            <p className="text-xs text-white/40">Synthetic crash inputs</p>
           </div>
         </div>
 

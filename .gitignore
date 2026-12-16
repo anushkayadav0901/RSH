@@ -40,3 +40,15 @@ tools/helmet-bridge/node_modules/
 
 # Local Claude Code preview/launch config (machine-specific paths)
 .claude/
+
+# Local credentials, emulator and Python artifacts
+.secret*
+!.secret.example
+*serviceAccount*.json
+*service-account*.json
+.venv/
+__pycache__/
+*.pyc
+.firebase/
+backend/functions/lib/
+submission/

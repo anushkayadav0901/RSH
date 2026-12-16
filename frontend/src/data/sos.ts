@@ -1,3 +1,4 @@
+import { validIncidentLocation, shouldActivateExisting, type IncidentOrigin } from '../features/sos/incidentContext';
 import {
   addDoc,
   arrayRemove,
@@ -42,6 +43,9 @@ export type SosRequestDoc = {
   status: SosStatus;
   severity: SosSeverity;
   source: 'hardware' | 'mobile';
+  origin?: IncidentOrigin;
+  detectedAtMs?: number;
+  createdAtMs?: number;
   countdown: number;
   location: { lat: number; lon: number } | null;
   hasValidLocation?: boolean;
@@ -90,6 +94,9 @@ function mapSosDoc(id: string, data: Record<string, unknown>): SosRequestDoc {
   return {
     id,
     victimId: data.victimId as string,
+    origin: data.origin as IncidentOrigin | undefined,
+    detectedAtMs: typeof data.detectedAtMs === 'number' ? data.detectedAtMs : undefined,
+    createdAtMs: getCreatedMs(data),
     status: data.status as SosStatus,
     severity: data.severity as SosSeverity,
     source: ((data.source as string) || 'mobile') as 'hardware' | 'mobile',
@@ -221,6 +228,7 @@ export async function getSosRequestDoc(id: string): Promise<SosRequestDoc | null
   return {
     id: d.id,
     victimId: data.victimId,
+    origin: data.origin, detectedAtMs: data.detectedAtMs, createdAtMs: getCreatedMs(data),
     status: data.status,
     severity: data.severity,
     source: data.source || 'mobile',
@@ -246,7 +254,8 @@ export async function getSosRequestDoc(id: string): Promise<SosRequestDoc | null
 
 // ── createSosRequest: idempotent via pre-check ────────────────────────────
 export async function createSosRequest(input: Omit<SosRequestDoc, 'id' | 'primaryHelperId'>) {
-  if (isDemoMode) return { ...input, id: `demo-${Date.now()}` } as SosRequestDoc;
+  input = { ...input, location: validIncidentLocation(input.location) ? input.location : null, hasValidLocation: validIncidentLocation(input.location) };
+  if (isDemoMode) return { ...input, origin: 'simulation', id: `demo-${Date.now()}` } as SosRequestDoc;
 
   // ── Part 1: duplicate-prevention ─────────────────────────────────────────
   const pendingQuery = query(collection(db, 'sosRequests'), where('victimId', '==', input.victimId), limit(50));
@@ -258,6 +267,10 @@ export async function createSosRequest(input: Omit<SosRequestDoc, 'id' | 'primar
   if (existing) {
     // Reuse an active request. Cancelling it and creating a new one could fan out
     // duplicate alerts and lose responders already assigned to the incident.
+    if (shouldActivateExisting(existing.status, input.status)) {
+      await updateSosRequest(existing.id, { status: 'active', countdown: 0 });
+      return { ...existing, status: 'active', countdown: 0 } as SosRequestDoc;
+    }
     return existing;
   }
 
@@ -281,6 +294,8 @@ export async function createSosRequest(input: Omit<SosRequestDoc, 'id' | 'primar
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
+  if (input.origin) payload.origin = input.origin;
+  if (input.detectedAtMs && Number.isFinite(input.detectedAtMs)) payload.detectedAtMs = input.detectedAtMs;
   if (input.incidentType) payload.incidentType = input.incidentType;
   if (input.symptomNotes) payload.symptomNotes = input.symptomNotes;
   if (input.victimBrief) payload.victimBrief = input.victimBrief;
@@ -362,6 +377,7 @@ export function listenActiveSosRequests(cb: (items: SosRequestDoc[]) => void) {
           return {
             id: d.id,
             victimId: data.victimId,
+            origin: data.origin, detectedAtMs: data.detectedAtMs, createdAtMs: getCreatedMs(data),
             status: data.status as SosStatus,
             severity: data.severity as SosSeverity,
             source: (data.source || 'mobile') as 'hardware' | 'mobile',
@@ -416,6 +432,7 @@ export function listenSosRequestDoc(requestId: string, cb: (item: SosRequestDoc 
       cb({
         id: snap.id,
         victimId: data.victimId,
+        origin: data.origin, detectedAtMs: data.detectedAtMs, createdAtMs: getCreatedMs(data),
         status: data.status,
         severity: data.severity,
         source: (data.source || 'mobile') as 'hardware' | 'mobile',

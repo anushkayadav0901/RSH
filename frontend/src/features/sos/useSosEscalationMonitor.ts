@@ -30,10 +30,9 @@ export function useSosEscalationMonitor({
 
     const intervalId = setInterval(() => {
       const now = Date.now();
-      const createdAt = (liveSosDoc as any).createdAt?.seconds 
-        ? (liveSosDoc as any).createdAt.seconds * 1000 
-        : (liveSosDoc as any)._createdMs || Date.now();
-      
+      const createdAt = liveSosDoc.detectedAtMs || liveSosDoc.createdAtMs;
+      if (!createdAt) return;
+
       const elapsedSeconds = (now - createdAt) / 1000;
 
       // RULE 1: No helper response within 30 seconds

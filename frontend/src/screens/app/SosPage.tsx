@@ -1,3 +1,6 @@
+import { isDemoMode } from '../../app/env';
+import { IncidentContextPanel } from '../../components/IncidentContextPanel';
+import { incidentOrigin, validIncidentLocation } from '../../features/sos/incidentContext';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -77,6 +80,12 @@ export const SosPage = () => {
   const nav = useNavigate();
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
+  const origin = incidentOrigin(searchParams, isDemoMode);
+  const [detectedAt] = useState(() => {
+    const supplied = Number(searchParams.get('detectedAt'));
+    return supplied > 0 && supplied <= Date.now() ? supplied : Date.now();
+  });
+  const [saveError, setSaveError] = useState(false);
   const isHardwareCrash =
     searchParams.get('crash') === '1' ||
     (!!searchParams.get('lat') && !!searchParams.get('lon'));
@@ -301,14 +310,14 @@ export const SosPage = () => {
   const createSos = useCallback(async () => {
     console.log('[SOS] createSos EXECUTING! isHardwareCrash:', isHardwareCrash);
     // ── FINAL LOCATION PRIORITY CHAIN ────────────────────────────────────────
-    const params = new URLSearchParams(window.location.search);
+    const params = searchParams;
     const hwLat = params.get('lat');
     const hwLon = params.get('lon');
     const now = Date.now();
 
     let finalLocation: { lat: number; lon: number; isApproximate?: boolean } | null = null;
 
-    if (hwLat && hwLon) {
+    if (hwLat !== null && hwLon !== null && hwLat.trim() && hwLon.trim() && validIncidentLocation({ lat: Number(hwLat), lon: Number(hwLon) })) {
       // 1. Hardware sensor coordinates (crash detection). Highest priority
       finalLocation = { lat: Number(hwLat), lon: Number(hwLon) };
     } else if (currentLocation?.source === 'gps' && now - currentLocation.timestamp < 2 * 60 * 1000) {
@@ -325,6 +334,7 @@ export const SosPage = () => {
 
     console.log('SOS location used:', finalLocation);
 
+    if (!validIncidentLocation(finalLocation)) finalLocation = null;
     const hasValidLoc = finalLocation !== null;
     setNoLocationMode(!hasValidLoc);
     setSosLocation(finalLocation ? { lat: finalLocation.lat, lon: finalLocation.lon } : null);
@@ -355,7 +365,9 @@ export const SosPage = () => {
       victimId: uid,
       status: 'active',
       severity: isHardwareCrash ? hwSeverity : manualSeverity,
-      source: hwLat ? 'hardware' : 'mobile',
+      source: isHardwareCrash ? 'hardware' : 'mobile',
+      origin,
+      detectedAtMs: detectedAt,
       countdown: 0,
       location: finalLocation ? { lat: finalLocation.lat, lon: finalLocation.lon } : null,
       hasValidLocation: hasValidLoc,
@@ -367,17 +379,19 @@ export const SosPage = () => {
       .then((saved) => {
         console.log('[SOS] ✅ Saved to Firestore as active:', saved.id, '| location:', finalLocation);
         setSosId(saved.id);
+        setSaveError(false);
       })
       .catch((err) => {
         console.error('[SOS] ❌ Firestore write FAILED inside createSos:', err);
-        showToast('SOS sent (offline mode. Check console for error)');
+        setSaveError(true);
+        showToast('Alert was not saved. Use the manual emergency call option.');
       });
 
     console.log('[SOS] createSos finished Firestore call, setting phase active...');
     setHelmetFlowStep('alert_sent');
     setPhase('active');
     console.log('[SOS] Phase set to active.');
-  }, [uid, currentLocation, showToast, incidentType, profile, user]);
+  }, [uid, currentLocation, showToast, incidentType, profile, user, searchParams, isHardwareCrash, hwSeverity, manualSeverity, origin, detectedAt]);
 
   // Keep ref in sync so effect below always calls the latest createSos
   useEffect(() => { createSosRef.current = createSos; }, [createSos]);
@@ -630,6 +644,10 @@ export const SosPage = () => {
 
   return (
     <div className="min-h-dvh bg-[#0a0b0f] flex flex-col overflow-hidden">
+      <IncidentContextPanel origin={liveSosDoc?.origin ?? origin} detectedAt={liveSosDoc?.detectedAtMs ?? detectedAt}
+        severity={liveSosDoc?.severity ?? (isHardwareCrash ? hwSeverity : manualSeverity)}
+        status={saveError ? 'Alert not saved — use manual calling' : phase === 'active' ? (isDemoMode ? 'Local simulation only' : sosId ? 'Alert record saved; response not confirmed' : 'Saving alert record') : phase} />
+      {saveError && <div role="alert" className="m-4 rounded-xl bg-red-950 p-4 text-sm text-white">No alert delivery is confirmed. Use the emergency call button below.</div>}
       {/* Toast */}
       <AnimatePresence>
         {toast && (
@@ -1066,9 +1084,9 @@ export const SosPage = () => {
                   <div className="mx-auto h-[88px] w-[88px] rounded-full bg-emerald-500 flex items-center justify-center shadow-[0_0_48px_rgba(16,185,129,0.45)] mb-4">
                     <CheckCircle2 className="h-11 w-11 text-white stroke-[2.5]" />
                   </div>
-                  <h1 className="text-2xl font-black text-white">Help is on the way!</h1>
+                  <h1 className="text-2xl font-black text-white">{saveError ? 'Alert not saved' : isDemoMode ? 'Synthetic response demonstration' : 'Waiting for response confirmation'}</h1>
                   <p className="mt-2 text-sm text-white/50 leading-relaxed">
-                    We&apos;ve notified responders and started live location sharing.
+                    {isDemoMode ? 'Local demonstration only. No real responders have been notified.' : saveError ? 'The request could not be saved. Use manual emergency calling.' : 'Check the incident record and responder acknowledgement below. Delivery is not guaranteed.'}
                   </p>
 
                   <div className="mt-6 w-full rounded-3xl border border-white/[0.06] bg-[#13141a] p-4 text-left space-y-2">
@@ -1157,7 +1175,7 @@ export const SosPage = () => {
 
                   <div className="mt-6 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.08] px-4 py-3 w-full">
                     <p className="text-xs font-bold text-emerald-100/90 leading-relaxed">
-                      Stay calm. Help is on the way. Keep your phone unlocked so responders can reach you.
+                      Keep your phone accessible. Check the response status; this screen alone does not confirm that help is coming.
                     </p>
                   </div>
                 </div>
@@ -1347,7 +1365,7 @@ export const SosPage = () => {
               <motion.div className="text-3xl mb-2" animate={{ scale: [1, 1.05, 1] }} transition={{ repeat: Infinity, duration: 2 }}>
                 <Ambulance className="h-10 w-10 text-red-300 mx-auto" />
               </motion.div>
-              <h1 className="text-2xl font-black text-white">Help is on the way</h1>
+              <h1 className="text-2xl font-black text-white">{isDemoMode ? 'Synthetic response demonstration' : 'Emergency response status'}</h1>
               <p className="mt-1 text-sm text-white/45">
                 {uiPrimaryResponder?.etaSeconds
                   ? `Ambulance / responder ETA ${formatEta(uiPrimaryResponder.etaSeconds)}`

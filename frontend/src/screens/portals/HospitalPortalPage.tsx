@@ -163,6 +163,7 @@ export const HospitalPortalPage = () => {
 
   return (
     <div className="relative mx-auto w-full max-w-lg min-h-dvh bg-[#0a0b0f] flex flex-col font-sans text-white">
+      <p className="m-3 rounded-xl border border-amber-400/20 p-3 text-xs text-amber-100">{isDemoMode ? 'Synthetic hospital demonstration. No real ambulance or hospital is contacted.' : 'Prototype coordination records. Real emergency-service dispatch is not verified.'}</p>
       {/* Top Navbar */}
       <header className="h-16 shrink-0 border-b border-white/[0.06] bg-[#12131a] flex items-center px-4 justify-between shadow-md z-10 sticky top-0">
         <div className="flex items-center gap-3 min-w-0">
@@ -188,7 +189,7 @@ export const HospitalPortalPage = () => {
             <div className="h-8 w-8 shrink-0 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">H</div>
             <div className="min-w-0">
               <h1 className="text-sm font-black tracking-wide leading-tight truncate">{SHOWCASE_HOSPITAL.name}</h1>
-              <p className="text-[10px] text-white/40 uppercase tracking-widest truncate">Command Center</p>
+              <p className="text-[10px] text-white/40 uppercase tracking-widest truncate">Road accident response</p>
             </div>
           </div>
         </div>
@@ -328,6 +329,8 @@ const OverviewTab = ({
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-black truncate">{pName(p)}</div>
                   <div className="text-[11px] text-white/45 truncate">{p.alert.suggestedDept || 'Emergency Room'}</div>
+                    <div className="mt-1 text-xs text-amber-200">{p.alert.incidentType || 'Incident type unavailable'} · Severity: {p.alert.severity || 'Unspecified'}</div>
+                    <div className="mt-1 text-xs text-white/50">Alert recorded: {p.alert.createdAt?.toLocaleString() || 'Unavailable'}</div>
                 </div>
                 <StatusPill status={p.alert.status} ambulance={p.alert.ambulanceStatus} />
               </button>
@@ -415,7 +418,7 @@ const EmergenciesTab = ({
   if (view === 'list') {
     return (
       <div className="p-4">
-        <h2 className="text-xs font-black uppercase tracking-widest text-white/50 mb-3">Incoming Patients</h2>
+        <h2 className="text-xs font-black uppercase tracking-widest text-white/50 mb-3">Incoming emergency incidents</h2>
         <div className="space-y-2">
           {patients.length === 0 && (
             <div className="p-6 text-center text-white/30 text-sm mt-10">No active incoming alerts.</div>
@@ -438,6 +441,8 @@ const EmergenciesTab = ({
                     </div>
                     <div className="text-base font-black truncate">{pName(p)}</div>
                     <div className="text-xs text-white/50 mt-0.5 truncate">{p.alert.suggestedDept || 'Emergency Room'}</div>
+                    <div className="mt-1 text-xs text-amber-200">{p.alert.incidentType || 'Incident type unavailable'} · Severity: {p.alert.severity || 'Unspecified'}</div>
+                    <div className="mt-1 text-xs text-white/50">Alert recorded: {p.alert.createdAt?.toLocaleString() || 'Unavailable'}</div>
                     {p.alert.ambulanceStatus && (
                       <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold text-sky-300">
                         <Truck className="h-3 w-3" /> {p.alert.ambulanceVehicleNo} dispatched

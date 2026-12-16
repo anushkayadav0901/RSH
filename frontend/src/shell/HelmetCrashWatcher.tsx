@@ -1,3 +1,4 @@
+import { validIncidentLocation, acceptCrashEvent } from '../features/sos/incidentContext';
 import { useEffect, useRef } from 'react';
 import { useAuth } from '../auth/AuthProvider';
 import { listenHelmet } from '../data/helmet';
@@ -17,7 +18,7 @@ import { predictLive } from '../features/sos/liveCrashPrediction';
  *      helmets/{uid}.crashEvent = { at, severity, lat, lon, channel: 'wifi-bridge' }
  *
  *   This component (mounted globally in RootLayout) sees the new crashEvent
- *   and calls createSosRequest({ source: 'hardware', incidentType: 'crash', ... }).
+ *   and creates a countdown request with helmet origin and detection time.
  *
  *   GlobalSosWatcher (already in RootLayout) then sees the new sosRequest doc
  *   and navigates the user to /app/sos — the same countdown + helper-dispatch
@@ -60,10 +61,10 @@ export const HelmetCrashWatcher = () => {
       if (ce) {
         const eventMs = ce.at instanceof Date ? ce.at.getTime() : new Date(ce.at as any).getTime();
         if (Number.isFinite(eventMs) && seenAtRef.current !== eventMs) {
-          const ageMs = Date.now() - eventMs;
+          const accepted = acceptCrashEvent(eventMs, Date.now(), seenAtRef.current);
           seenAtRef.current = eventMs;
 
-          if (ageMs <= 60_000) {
+          if (accepted) {
             void (async () => {
               try {
                 const existing = await getActiveSosForUser(user.uid);
@@ -74,7 +75,7 @@ export const HelmetCrashWatcher = () => {
 
                 const lat = typeof ce.lat === 'number' ? ce.lat : helmet.lat;
                 const lon = typeof ce.lon === 'number' ? ce.lon : helmet.lon;
-                const hasLoc = typeof lat === 'number' && typeof lon === 'number';
+                const hasLoc = validIncidentLocation({ lat, lon });
 
                 console.log('[HelmetCrashWatcher] 🚨 helmet crash detected, creating SOS', {
                   severity: ce.severity, lat, lon,
@@ -85,6 +86,8 @@ export const HelmetCrashWatcher = () => {
                   status: 'countdown',
                   severity: ce.severity ?? 'major',
                   source: 'hardware',
+                  origin: 'helmet',
+                  detectedAtMs: eventMs,
                   countdown: 5,
                   incidentType: 'crash',
                   location: hasLoc ? { lat: lat!, lon: lon! } : null as any,
@@ -126,13 +129,15 @@ export const HelmetCrashWatcher = () => {
 
               const lat = helmet.lat;
               const lon = helmet.lon;
-              const hasLoc = typeof lat === 'number' && typeof lon === 'number';
+              const hasLoc = validIncidentLocation({ lat, lon });
 
               await createSosRequest({
                 victimId: user.uid,
                 status: 'countdown',
                 severity: pred.severity ?? 'critical',
                 source: 'hardware',
+                origin: 'helmet',
+                detectedAtMs: Date.now(),
                 countdown: 5,
                 incidentType: 'crash',
                 location: hasLoc ? { lat: lat!, lon: lon! } : null as any,

@@ -43,7 +43,7 @@ const HELMET_URL = 'http://192.168.4.1/data';
 
 /** Your Firebase Auth UID. Find it in Firebase Console → Authentication →
  *  Users → the row for your phone number → "User UID" column. */
-const OWNER_UID = 'l7isrSrQQwNUmLtb5dM3RJXwU7P2';
+const OWNER_UID = process.env.HELMET_OWNER_UID || '';
 
 /** How often to poll the helmet, in milliseconds. 2 s is a good demo balance. */
 const POLL_MS = 2000;
@@ -64,8 +64,8 @@ if (!existsSync(saPath)) {
   console.error('   See README.md for the 5-step download flow.\n');
   process.exit(1);
 }
-if (OWNER_UID.startsWith('PASTE')) {
-  console.error('\n❌ OWNER_UID is not set. Edit helmet-bridge.mjs (top of file)\n');
+if (!OWNER_UID || OWNER_UID.startsWith('PASTE')) {
+  console.error('\n❌ HELMET_OWNER_UID is not set. Set it in your local environment\n');
   process.exit(1);
 }
 
