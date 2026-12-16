@@ -1,3 +1,5 @@
+> Historical prototype reference retained for provenance. Current RSH status, limitations and submission links are in [README](../README.md). Statements below are not new RSH validation results.
+
 # 🧠 ML Accident Detection — Implementation Guide
 ### Arogya Raksha Smart Helmet | SisFall Dataset + LSTM Model
 

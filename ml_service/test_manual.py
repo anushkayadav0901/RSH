@@ -138,5 +138,5 @@ print("""
   └─────────────────────────────────┴──────────┴──────────┘
 
   NOTE: Current mode = DEMO (physics-based rules)
-        Train on SisFall dataset → switch to LSTM for ~95% accuracy
+        Research models require independent road-crash validation; no accuracy claim
 """)

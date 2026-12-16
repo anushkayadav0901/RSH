@@ -1,3 +1,5 @@
+> Historical prototype reference retained for provenance. Current RSH status, limitations and submission links are in [README](../README.md). Statements below are not new RSH validation results.
+
 # Firebase schema (MVP)
 
 This project uses **Firebase Auth + Firestore + Storage + Cloud Functions + FCM**.

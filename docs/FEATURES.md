@@ -1,3 +1,5 @@
+> Historical prototype reference retained for provenance. Current RSH status, limitations and submission links are in [README](../README.md). Statements below are not new RSH validation results.
+
 # Feature map
 
 Status terms: **implemented** means a code path exists; **synthetic demo** uses local or seeded data; **integration unverified** means credentials, connected participants or physical equipment have not been exercised end to end for HFG. See [the audit](HFG_AUDIT.md) for source evidence.

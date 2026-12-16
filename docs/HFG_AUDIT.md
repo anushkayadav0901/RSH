@@ -1,3 +1,5 @@
+> Historical prototype reference retained for provenance. Current RSH status, limitations and submission links are in [README](../README.md). Statements below are not new RSH validation results.
+
 # Restoration audit for Hack for Good
 
 Evidence checked on 3 December 2026: original `anushkayadav0901/ArogyaRaksha` main branch, the current independent HFG baseline, and the later `anshikagarg0410/ArogyaRaksha` cloud-computing fork. Historical conversations were not directly accessible; conclusions below rely on source and documentation, not recalled discussion.

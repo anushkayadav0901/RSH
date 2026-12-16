@@ -1090,20 +1090,20 @@ export const SosPage = () => {
                   </p>
 
                   <div className="mt-6 w-full rounded-3xl border border-white/[0.06] bg-[#13141a] p-4 text-left space-y-2">
-                    <div className="text-[10px] font-black uppercase tracking-widest text-white/35">We&apos;ve notified</div>
+                    <div className="text-[10px] font-black uppercase tracking-widest text-white/35">Contact options — dispatch not confirmed</div>
                     <div className="flex items-center justify-between rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-2.5">
                       <div className="flex items-center gap-2 min-w-0">
                         <Ambulance className="h-4 w-4 text-emerald-300 shrink-0" />
                         <span className="text-sm font-black text-white truncate">Ambulance</span>
                       </div>
-                      <span className="text-xs font-bold text-emerald-300 shrink-0">ETA: ~4 mins</span>
+                      <span className="text-xs font-bold text-emerald-300 shrink-0">No verified ETA</span>
                     </div>
                     <div className="flex items-center justify-between rounded-2xl border border-blue-500/20 bg-blue-500/[0.06] px-3 py-2.5">
                       <div className="flex items-center gap-2 min-w-0">
                         <ShieldAlert className="h-4 w-4 text-blue-300 shrink-0" />
                         <span className="text-sm font-black text-white truncate">Police</span>
                       </div>
-                      <span className="text-xs font-bold text-blue-300 shrink-0">ETA: ~10 mins</span>
+                      <span className="text-xs font-bold text-blue-300 shrink-0">No verified ETA</span>
                     </div>
                     <div className="flex items-center justify-between rounded-2xl border border-violet-500/20 bg-violet-500/[0.06] px-3 py-2.5">
                       <div className="flex items-center gap-2 min-w-0">

@@ -1,12 +1,5 @@
-"""
-ml_service/model.py
-───────────────────
-LSTM model definition for accident vs normal movement detection.
-
-Two modes:
-  1. TRAINED  — loads model/accident_model.h5 if it exists (after you train on SisFall)
-  2. DEMO     — uses a physics-based rule that mimics what the model will learn,
-                so the API works immediately even before training.
+"""Random Forest accident-window inference with a rule fallback.
+Research only; no reproduced physical road-crash accuracy. See README.md.
 """
 
 import os

@@ -1,166 +1,200 @@
-![Aarogya Raksha — care when every second counts](assets/documentation/banner.svg)
+![Aarogya Raksha](assets/documentation/banner.svg)
 
 # Aarogya Raksha
 
-**Care when every second counts. AI × IoT × Connected Healthcare.**
+**Care when every second counts.**
 
-![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white) ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20Functions%20%7C%20Storage-ffca28?logo=firebase&logoColor=black) ![Status](https://img.shields.io/badge/status-prototype-f25d65)
+An intelligent IoT and AI-powered road accident detection and emergency response ecosystem — an engineering prototype for **Theme 3 — Emergency Care that Saves Crash Victims**, Road Safety Innovation Challenge and Hackathon 2027, IIT Madras.
 
-[![CI](https://github.com/anushkayadav0901/HFG/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/anushkayadav0901/HFG/actions/workflows/ci.yml)
+![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white) ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20Functions-ffca28?logo=firebase&logoColor=black) ![Prototype](https://img.shields.io/badge/status-engineering%20prototype-c75b39)
 
-**Navigate:** [Features](#what-the-prototype-contains) · [Architecture](docs/ARCHITECTURE.md) · [Screenshots](#application-screenshots) · [Setup](#run-locally) · [Demo](docs/HFG_DEMO_SCRIPT.md) · [Pitch PDF](docs/HFG_Pitch_Deck.pdf) · [Deployment](docs/DEPLOYMENT.md)
+[![CI](https://github.com/anushkayadav0901/RSH/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/anushkayadav0901/RSH/actions/workflows/ci.yml)
 
-**Health domain | Hack for Good, IBS Hyderabad | Emergency help and everyday care in one place**
+**Reviewer starting point:** run the credential-free demo, inspect [testing evidence](docs/TESTING.md), then review [hardware boundaries](docs/IOT_AND_SMART_HELMET.md). Real dispatch, physical crash validation and clinical effectiveness are not established.
 
-Aarogya Raksha began as our Smart India Hackathon healthcare project. This repository is a fresh, independent Hack for Good development copy. It preserves the original mobile-first emergency, care and Smart Helmet vision, then adds a voice path through ElevenLabs. The earlier SIH and college cloud-computing work is acknowledged; the Git history here starts with a new baseline import, not a claim that the project was built from scratch for this event.
+## Contents
 
-## The problem and users
+[01 Theme and Problem](#01-theme-and-problem) · [02 Solution Overview](#02-solution-overview) · [03 How It Works](#03-how-it-works) · [04 Setup and Run](#04-setup-and-run) · [05 Data or Components](#05-data-or-components) · [06 Results, Testing and Limitations](#06-results-testing-and-limitations) · [07 Demo and Pitch Links](#07-demo-and-pitch-links) · [08 Team](#08-team) · [Novelty](#novelty-and-innovation) · [Impact](#road-safety-impact) · [Evidence](#problem-evidence) · [Pilot](#feasibility-and-adoption) · [Scale](#scalability) · [Safety](#safety-privacy-and-reliability) · [Evolution](#project-evolution)
 
-In an accident, a bystander or injured person may struggle to request help, communicate location and medical context, and find a responding hospital quickly. Routine care is also fragmented across booking, records and emergency contacts. Aarogya Raksha serves patients, family contacts, volunteer responders and hospital teams. A low-friction voice interface is especially useful when hands are occupied or the user has limited digital literacy.
+## 01. Theme and Problem
 
-The need is real, while this prototype's impact is unmeasured. The [WHO road traffic injuries fact sheet (2026)](https://www.who.int/news-room/fact-sheets/detail/road-traffic-injuries) estimates 1.16 million road deaths globally each year and identifies road injuries as the leading cause of death among ages 5–29. India's [Ministry of Road Transport and Highways, Road Accidents in India 2022](https://morth.nic.in/sites/default/files/RA_2022_30_Oct.pdf) records 4,61,312 reported crashes and 1,68,491 deaths in 2022. These are population-level figures, not outcomes attributable to this app. WHO's [Global report on health equity for persons with disabilities (2022)](https://www.who.int/publications/i/item/9789240063600) estimates 1.3 billion people experience significant disability, reinforcing the value of accessible interaction.
+**Theme 3 — Emergency Care that Saves Crash Victims.** A rider may be unable to report a crash, explain their location or communicate essential medical information. Delayed detection and fragmented handoffs between bystanders, emergency contacts and receiving teams can delay timely care, particularly on highways and rural roads.
 
-**Vision:** make essential emergency and routine care information easier to reach for patients, families and care teams. **Mission:** demonstrate a connected path from sensor or manual incident input through a safe SOS flow, cloud records and optional voice access. Single-purpose tools address parts of this journey; the gap here is the handoff across them. This is a student engineering prototype, not a clinical system or emergency service.
+Primary users are two-wheeler riders and crash victims, highway and rural travellers, bystanders, emergency contacts, hospital emergency teams and first responders. The prototype explores the information handoff after a possible crash; it does not establish a mortality reduction.
 
-## What the prototype contains
+## 02. Solution Overview
 
-| Area | Implementation | Status |
+Aarogya Raksha connects possible crash input, an interruptible SOS flow, available location, medical information and hospital-side coordination records. Optional Kaya voice interaction supports users who cannot easily navigate a screen. General healthcare discovery, appointments and records remain supporting capabilities.
+
+**Intended journey:** crash detection → incident verification → cancellable SOS → authorized emergency information sharing → hospital and responder coordination. Verification currently means user review/cancellation and basic signal checks, not independent confirmation of a real accident.
+
+| Capability | Source evidence | Implementation / verification boundary |
 | --- | --- | --- |
-| Patient app | Dashboard, SOS countdown, care search and appointments, Medical ID, Health Vault, Safety Circle, first-aid content | Implemented; live services require Firebase configuration |
-| Emergency coordination | Firestore SOS request, assignment, timeline, hospital alert and chat data paths | Implemented; end-to-end live dispatch needs configured users and deployment verification |
-| Smart Helmet | ESP32 data bridge, Firestore helmet document listener, crash rule and optional Python ML severity service | Implemented in code; physical hardware has not been verified in this HFG copy |
-| Hospital portal | Alert and appointment UI with demonstration data path | Implemented; staff provisioning and live workflow need verification |
-| Doctor portal | New provisioned-doctor queue and consultation summary; synthetic demo queue | Implemented in code; live staff provisioning needs verification |
-| Kaya assistant | Gemini server function and local safe-response fallback | Implemented; Gemini requires a server key |
-| Aarogya voice | ElevenLabs Scribe transcription and multilingual speech via authenticated Firebase functions; voice SOS and navigation in Kaya | Implemented in code; live ElevenLabs call needs credentials and deployment verification |
-| Offline/demo | Local data fallback when Firebase is unconfigured | For synthetic demonstrations only; it does not send real alerts |
+| Manual SOS and cancellation | [SOS screen](frontend/src/screens/app/SosPage.tsx) | Existing countdown and manual controls; local demo sends no real alerts |
+| Crash classification and simulation | [Rules](frontend/src/features/sos/crashRules.ts), [simulator](frontend/src/screens/admin/AdminPanel.tsx) | Synthetic scenarios; not measured road-crash accuracy |
+| Helmet-to-SOS path | [Watcher](frontend/src/shell/HelmetCrashWatcher.tsx), [bridge](tools/helmet-bridge/helmet-bridge.mjs) | HTTP bridge and Firestore listener implemented; matching ESP32 HTTP firmware absent |
+| Incident context | [Helpers](frontend/src/features/sos/incidentContext.ts) | RSH adds origin, detection time, elapsed time, coordinate checks and honest save status |
+| Hospital / responder workflow | [Portal](frontend/src/screens/portals/HospitalPortalPage.tsx), [alerts](frontend/src/data/hospitalAlerts.ts) | Synthetic portal and configured cloud data paths; no confirmed institutional integration |
+| Medical ID, Vault, Safety Circle, contacts | [App screens](frontend/src/screens/app), [Storage rules](firebase/storage.rules) | Retained; use synthetic records until access-control gaps are addressed |
+| Kaya / voice | [Widget](frontend/src/components/AssistantWidget.tsx), [Functions](backend/functions/src/index.ts) | Authenticated ElevenLabs Scribe and multilingual TTS code; no paid API verification for RSH |
+| Doctor and patient care | [Doctor portal](frontend/src/screens/portals/DoctorPortalPage.tsx), [care](frontend/src/screens/app/care) | Demo queue, discovery, appointment review and consultation flows retained |
+| ML research | [ML guide](ml_service/README.md) | Random Forest assets and injury research retained; accuracy not reproduced |
+| Firebase / local demo | [Client](frontend/src/firebase/client.ts), [environment](frontend/src/app/env.ts) | Local fallback without Firebase values; live multi-user services unverified here |
 
-The [feature map](docs/FEATURES.md) records each feature's problem, users, enabling technology and verification status.
+### Application screenshots
 
-### Kaya and ElevenLabs
+These are genuine **inherited local application captures with synthetic data**. They show retained screens, not new RSH validation or live cloud/hardware operation. New incident labels are described in the source and test report.
 
-For recording with live voice and synthetic doctors, use the [isolated Firebase and ElevenLabs setup](docs/DEPLOYMENT.md#record-kaya-with-elevenlabs).
+| Rider dashboard | Cancellable SOS | Hospital view |
+| :---: | :---: | :---: |
+| ![Synthetic dashboard](docs/screenshots/patient-dashboard.jpg) | ![Earlier local SOS countdown](docs/screenshots/sos-countdown.jpg) | ![Synthetic hospital portal](docs/screenshots/hospital-portal.jpg) |
 
-**Action-oriented Kaya.** Ask for a dermatologist, follow up with “Is that doctor available tomorrow?”, and open the existing booking screen from a result card. The current bookable directory and generated times are synthetic. Kaya also opens Medical ID, hospital discovery and helmet status, and reads the signed-in user's upcoming appointment, Vault count and active SOS through existing data services. [Kaya’s tool boundaries](docs/AI_AND_VOICE.md) · [Doctor discovery screenshot](docs/screenshots/kaya-doctor-discovery.jpg).
+| Kaya voice controls | Medical records | Simulator |
+| :---: | :---: | :---: |
+| ![Kaya controls](docs/screenshots/kaya-voice.jpg) | ![Synthetic Health Vault](docs/screenshots/health-vault.jpg) | ![Synthetic sensor controls](docs/screenshots/incident-simulator.jpg) |
 
-Kaya is the existing health companion. ElevenLabs Scribe transcription and multilingual speech run through authenticated Functions. For example, a user can tap **Talk to Kaya**, say “SOS”, review the existing cancellable SOS countdown and cancel a false alarm. Explicit commands also open hospital discovery, appointments and Health Vault; general questions remain in Kaya. This voice layer can reduce taps when a screen is difficult to use. It requires an open page, microphone permission, a network connection and valid deployed credentials. [Voice design](docs/AI_AND_VOICE.md).
+[Capture provenance and gallery](docs/screenshots/README.md).
 
-### Emergency and IoT
-
-The Smart Helmet code path is **ESP32 sensors → local bridge → Firestore helmet document → crash watcher → SOS countdown**. The admin simulator is a separate synthetic test path. The optional Python severity model is research code, not certified clinical triage. [Smart Helmet](docs/IOT_AND_SMART_HELMET.md) · [Emergency workflow](docs/EMERGENCY_WORKFLOW.md).
-
-When a recent voice session exists and the page is visible, a helmet crash route attempts a spoken safety check while the original SOS countdown continues. The user can cancel a false alarm manually. Speech or autoplay failure never blocks the countdown. The browser microphone works only while the page is open and permission is granted. A Smart Helmet bridge can operate separately when its hardware, laptop bridge and Firebase service account are configured. The browser voice feature does not monitor a closed app.
-
-## Architecture
-
-The [architecture guide](docs/ARCHITECTURE.md) contains eight source-aligned Mermaid diagrams: complete system, helmet detection, emergency sequence, Kaya pipeline, voice emergency, Firestore data model, access boundaries and patient journey. See also [database](docs/DATABASE.md) and [security](docs/SECURITY.md).
+## 03. How It Works
 
 ```mermaid
 flowchart LR
-  H[ESP32 Smart Helmet] --> B[Local Node bridge]
-  B --> F[(Firebase Firestore)]
-  P[Patient web / Capacitor app] --> A[Firebase Auth]
-  P --> F
-  P --> S[Firebase Storage]
-  P --> C[Firebase Cloud Functions]
-  C --> E[ElevenLabs STT and TTS]
-  C --> G[Gemini, optional]
-  F --> R[Responder and hospital views]
-  P --> M[Python ML service, optional]
+  H[ESP32 HTTP device - firmware not supplied] --> B[Node helmet bridge]
+  B --> F[(Firestore helmet document)]
+  F --> W[Browser helmet watcher]
+  W --> SOS[Existing SOS route]
+  S[Synthetic simulator] --> SOS
+  U[Manual button or Kaya command] --> SOS
+  SOS --> C[Cancellable countdown]
+  C --> R[(SOS and coordination records)]
+  R --> P[Patient and responder views]
+  R --> T[Hospital portal]
+  A[Firebase Auth] --> P
+  A --> T
+  V[Microphone recording] --> FN[Authenticated Functions]
+  FN --> E[ElevenLabs Scribe and TTS]
+  FN --> G[Gemini - optional general assistance]
+  E --> U
 ```
 
-Voice request: user taps **Talk to Kaya**, grants microphone access, stops recording, and the authenticated function submits the short recording to ElevenLabs Scribe. Explicit commands route to the existing SOS countdown, hospital search, appointments or vault. General questions go to Kaya, which may use Gemini or its local fallback. ElevenLabs generates optional spoken guidance. The manual SOS button and typed chat remain usable if voice, network or microphone access fails. Voice responses omit prescription context before speech is sent to ElevenLabs.
+React/TypeScript renders the responsive app. Firebase Auth identifies configured users, Firestore carries records/listeners, Storage holds files and Functions keep voice API secrets server-side. The browser participates in helmet-triggered SOS and must remain open. Firebase alone does not guarantee end-to-end availability.
 
-The SOS route starts a cancellation countdown; it is **not** a call to India's 112 or 108 service. In a real emergency, call the official emergency number directly. The app's own helper and hospital alerts depend on configured Firebase data and active participants. Demo mode stores synthetic data locally and must not be presented as a live emergency dispatch.
+The ESP32 bridge polls an external JSON endpoint and writes `helmets/{ownerUid}`. The supplied `.ino` instead emits serial CSV with optional MPU6050 readings; its Python bridge is a separate research path, not the firmware required by the HTTP bridge.
 
-## Application screenshots
+Kaya uses ElevenLabs Scribe for recordings, deterministic commands for supported actions and ElevenLabs multilingual TTS for spoken chat responses. Gemini is optional for general questions. Hindi, English and Hinglish patterns exist; quality across accents is unmeasured. Voice SOS opens the existing countdown without waiting for Gemini. Typed commands and manual SOS remain available after voice failure.
 
-Captures in [`docs/screenshots`](docs/screenshots) show the running local app with synthetic demo data. They are not mockups or evidence of live cloud deployment. Use synthetic profiles only.
+[Architecture and access boundaries](docs/ARCHITECTURE.md) · [Emergency sequence](docs/EMERGENCY_WORKFLOW.md) · [Kaya details](docs/AI_AND_VOICE.md) · [Hardware and wiring](docs/IOT_AND_SMART_HELMET.md).
 
-| Patient dashboard | Kaya voice controls | SOS countdown |
-| :---: | :---: | :---: |
-| ![Patient dashboard in local demo](docs/screenshots/patient-dashboard.jpg) | ![Kaya widget with Talk to Kaya control](docs/screenshots/kaya-voice.jpg) | ![Cancellable SOS countdown in local demo](docs/screenshots/sos-countdown.jpg) |
+## 04. Setup and Run
 
-| Hospital portal | Doctor portal | Mobile dashboard |
-| :---: | :---: | :---: |
-| ![Hospital demo portal](docs/screenshots/hospital-portal.jpg) | ![Doctor synthetic queue](docs/screenshots/doctor-portal.jpg) | ![Mobile patient dashboard](docs/screenshots/mobile-dashboard.jpg) |
-
-[View all ten captures, including the landing page, Health Vault, care discovery and simulator](docs/screenshots/README.md).
-
-## Technology and project layout
-
-The UI uses React 19, TypeScript, Vite, Tailwind CSS and optional Capacitor. Firebase provides the configured Auth, Firestore, Storage and Functions paths. ElevenLabs supplies the implemented voice API integration; Gemini and Maps are optional. `frontend/` holds the app and tests; `backend/functions/` holds server endpoints; `firebase/` holds rules and indexes; `tools/helmet-bridge/` holds the device adapter; `ml_service/` holds research code. Vercel is the intended frontend host, with a new HFG deployment still pending.
-
-## Run locally
-
-Requirements: Node.js 22+, npm, and optionally Python 3.11+ for the ML service.
+**Prerequisites:** Git, Node.js 22.12+ and npm. Python and Firebase CLI are optional. The core demo needs no cloud credentials or paid service. Microphone access requires localhost or HTTPS.
 
 ```powershell
-cd frontend
-npm ci
-Copy-Item .env.example .env.local
-npm run dev
+git clone https://github.com/anushkayadav0901/RSH.git
+cd RSH
+npm ci --prefix frontend
+npm ci --prefix backend/functions
+Copy-Item frontend/.env.example frontend/.env.local
+npm run dev --prefix frontend -- --host 127.0.0.1
 ```
 
-Without Firebase values, the web app runs in a local demo mode. For live Firebase use, fill the `VITE_FIREBASE_*` values in `frontend/.env.local`, enable Firebase phone authentication and authorised domains, deploy Firestore and Storage rules, and point `VITE_FUNCTIONS_ORIGIN` to the Functions base URL. Do not put private Gemini or ElevenLabs credentials in any `VITE_*` variable.
+Open the localhost URL printed by Vite. Keep all `VITE_FIREBASE_*` values blank for **local synthetic mode**. Sign up as `Synthetic Demo Rider` with a synthetic phone such as `9999999999` and synthetic contacts; follow the demo OTP screen. No real OTP or notifications are sent in this mode. Use a fresh browser profile to separate demo records from older projects.
 
-For Functions:
+Routes: `/#/app` for the rider, `/#/admin` for simulated sensors, `/#/hospital` for synthetic hospital controls. To simulate a crash, set impact to 4.2 G and tilt to 120°, start the engine, inspect the synthetic incident label and cancel the countdown. These are test inputs, not validated collision physics.
 
 ```powershell
-cd backend/functions
-npm install
-npm run build
+npm test --prefix frontend
+npm run build --prefix frontend
+npm run build --prefix backend/functions
 ```
 
-Set `ELEVENLABS_API_KEY` as a Firebase Functions secret (`firebase functions:secrets:set ELEVENLABS_API_KEY`). Set `ELEVENLABS_VOICE_ID` in the Functions environment to a voice authorised in your ElevenLabs account. `GEMINI_API_KEY` and `MAPS_API_KEY` are optional server-side values for the existing assistant and hospital search proxy. The ElevenLabs API calls use [Scribe transcription](https://elevenlabs.io/docs/api-reference/speech-to-text/convert) and [multilingual text to speech](https://elevenlabs.io/docs/api-reference/text-to-speech/convert/). Neither key is committed.
+**Configured Firebase:** supply your own isolated project's browser identifiers, enable phone authentication and authorized domains, and provision staff roles/doctor IDs/hospital IDs through trusted administration. `VITE_FUNCTIONS_ORIGIN` selects the authenticated Functions endpoint. Existing emergency rules have access-control gaps; do not use real patient data. No deployment is required for the blank-config demo.
 
-`frontend/.env.example` lists browser configuration. The helmet bridge needs a private Firebase service account in `tools/helmet-bridge/serviceAccountKey.json`; it is gitignored. Follow [helmet setup](tools/helmet-bridge/README.md). The Python ML service and trained model files are in `ml_service/`; its large training datasets are intentionally excluded from this HFG copy. Read its documentation before using model predictions as anything beyond research demonstration.
-
-## Testing and deployment
-
-[GitHub Actions CI](.github/workflows/ci.yml) runs frontend tests, frontend build and Functions build on Node 22. It does not verify hardware, live Firebase, ElevenLabs or actual emergency response. See the [testing scope](docs/TESTING.md) and [deployment checklist](docs/DEPLOYMENT.md).
+**Optional Functions emulator**, with Firebase CLI installed, from repository root:
 
 ```powershell
-cd frontend
-npm test
-npm run build
+npm run build --prefix backend/functions
+firebase emulators:start --only functions --config firebase/firebase.json --project demo-rsh
 ```
 
-The current native Node test suite covers voice routing, crash classification, voice server errors, network failure and microphone permission denial. These are deterministic unit tests with mocked network behaviour, not a live ElevenLabs, hardware, Firebase or dispatch certification. Run `npm run build` in `backend/functions` before deployment. Deploy the `frontend/` directory to Vercel (using its `vercel.json`) or Firebase Hosting, and the backend functions, rules and indexes to the **same Firebase project**. The Firebase configuration lives in `firebase/firebase.json`; verify its paths and your target project before running `firebase deploy --config firebase/firebase.json`. Set `VITE_FUNCTIONS_ORIGIN` and Firebase browser values on the Vercel project before building. No new HFG deployment is claimed until its URL and services are tested.
+This starts Functions only, **not** a complete Auth/Firestore emulator setup. The frontend does not automatically connect its other Firebase clients to emulators. Authenticated voice needs a configured identity, server-side `ELEVENLABS_API_KEY` and an account-authorized `ELEVENLABS_VOICE_ID`. Put private emulator secrets in `backend/functions/.secret.local` and server settings in `.env.local`. Never put private keys in `VITE_*` variables. External API calls can incur cost and are opt-in. The previous uncommitted local voice adapter is not included; this snapshot retains authenticated Firebase voice.
 
-The [earlier SIH prototype](https://res-q-med-hospital-emergency.vercel.app) is a reference deployment and may not include the changes in this repository. [HFG source repository](https://github.com/anushkayadav0901/HFG).
+**Helmet bridge:** `npm ci --prefix tools/helmet-bridge`, then follow [bridge setup](tools/helmet-bridge/README.md). It requires an HTTP device, private service account and `HELMET_OWNER_UID`. Do not run an evaluation against production.
 
-## Five-minute judge demo
+**Optional ML:** create a virtual environment in `ml_service`, install `requirements.txt`, then run `python -m uvicorn main:app --host 127.0.0.1 --port 8001`. Set `VITE_ML_SEVERITY_URL=http://127.0.0.1:8001/predict/severity` only if needed. [Research setup and limits](ml_service/README.md).
 
-1. Explain the gap in emergency coordination and show patient dashboard and Medical ID.
-2. Show a synthetic crash or the existing helmet data path, clearly labelling simulated sensor values.
-3. Tap **Talk to Kaya** and say “SOS”; show the existing cancellable countdown. Cancel this demonstration before any configured alert is sent.
-4. Say “find nearby hospital” and show the care route. Show typed chat fallback and first-aid guidance.
-5. Explain Firestore alert/assignment paths and the current limits of staff and live hardware verification.
+**Troubleshooting:** finish `npm ci` before building; use Vite's printed port; leave Firebase fields blank for demo mode; denied microphone permission leaves manual controls; missing GPS remains unavailable; model loading requires compatible Python/library versions. [Expanded setup notes](docs/DEPLOYMENT.md).
 
-Use synthetic profiles only. Never test by generating real emergency alerts or contacting real services. The [16:9 pitch PDF](docs/HFG_Pitch_Deck.pdf) has a cover plus nine content slides; the [presenter script](docs/HFG_DEMO_SCRIPT.md) gives timing and candid answers for the two-minute questions.
+## 05. Data or Components
 
-## Safety, feasibility and limits
+| Component | Actual evidence / role | Cost or dependency |
+| --- | --- | --- |
+| ESP32-class device | Expected by HTTP bridge; variant/HTTP firmware absent | Planning allowance ₹400–900 |
+| MPU6050 accelerometer / gyroscope | Conditional `USE_MPU6050` in serial sketch | Planning allowance ₹150–300; physical build unverified |
+| GPS receiver | TinyGPS++ / SoftwareSerial; exact model unspecified | Planning allowance ₹500–1,000 |
+| Laptop / serial / Wi-Fi + internet | Local transport host | Existing host assumed; laptop and data cost excluded |
+| Power, enclosure, wiring | Final design and battery measurements absent | Planning reserve ₹500–1,000 |
+| HR, SpO₂, ultrasonic, vibration, GSM fields | HTTP adapter supports these readings | Exact hardware unconfirmed; excluded from minimum BOM |
+| React, TypeScript, Vite, Tailwind, Capacitor | Frontend / retained mobile wrappers | Lockfiles included; native builds unverified |
+| Firebase | Identity, records, files, Functions | Usage-dependent; credential-free demo available |
+| ElevenLabs Scribe v2 / multilingual v2; Gemini | Optional voice / general assistance | Account, quota, permissions and internet needed |
+| NumPy, pandas, scikit-learn, joblib, FastAPI | Python research and model loading | Requirements unpinned; reproducibility gap |
 
-The cloud architecture supports hosted clients, real-time listeners and server functions, but no measured availability, latency, scale or health outcome is claimed. A realistic next phase would test those properties with staged participants and controlled load. The potential social benefit is a clearer emergency handoff; user and provider evaluation remains future work.
+**Planning electronics subtotal ₹1,550–3,200**, excluding helmet, computer/phone, optional sensors, cellular service, labour, tax/shipping uncertainty and certification. This is an engineering allowance, not a purchased BOM. [Cost basis, power and wiring gaps](docs/IOT_AND_SMART_HELMET.md).
 
-- Firebase Auth protects the voice endpoints; the key stays in a server secret. Storage rules restrict medical files to their owner. The demo mode is local and cannot validate cloud access controls.
-- Kaya is general guidance, not a clinician. It must not diagnose or prescribe. The app shows 112 and 108 for urgent care.
-- Staff roles require trusted provisioning. The original doctor placeholder has been replaced with a queue tied to a provisioned doctor ID, but its live multi-user workflow is unverified. Some SOS collaboration rules are broader than patient-only access and need a dedicated responder membership model before real patient use. The active-request check reduces duplicate alerts but is not an atomic multi-device lock.
-- The original phone OTP UI uses Firebase phone verification when configured. Demo mode accepts synthetic OTP input only and should never be used for real patient records.
-- ElevenLabs calls, mobile microphone behaviour, physical helmet data and the new HFG deployment have not yet been verified with production credentials. API and network failures show text/manual alternatives.
-- Future work: responder-scoped Firestore policies, end-to-end emulator tests, rate limits on voice calls, clinical review, verified multilingual voice quality, and a consented mobile background service for hardware alerts.
+`ml_service/model/` retains accident/severity Random Forest joblib assets, injury KDE assets and metadata. Runtime inference is **not an LSTM**. SisFall fall/ADL data is referenced by training scripts; optional NHTSA CRSS inputs exist. PhysioNet is referenced in research comments, but use in supplied models is unestablished. Training data and validation splits are absent. Historical metadata scores are not reproduced road-crash accuracy. [Dataset credits](ml_service/README.md).
 
-## Roadmap
+Synthetic schedules, hospital fixtures and sensor scenarios live in application data modules. Hardware photographs and a verified as-built circuit are **pending**; the helmet illustration is not a build photograph.
 
-1. Tighten responder membership, staff provisioning and phone lookup privacy; test rules in Firebase emulators.
-2. Verify live ElevenLabs, Firebase and hospital/doctor workflows with consented test accounts.
-3. Test physical helmet telemetry and mobile background behaviour safely, including false positives.
-4. Conduct accessibility, language quality, usability and clinical safety reviews.
-5. Add observability, rate limits and measured reliability before any real-world pilot.
+## 06. Results, Testing and Limitations
 
-## Attribution and submission
+[Testing evidence](docs/TESTING.md) separates local checks from unverified cloud/hardware paths. The Node suite covers crash classification, origin labels, coordinate validation, timestamp freshness, duplicate rejection, countdown promotion, cancellation signals, language routing, mocked voice failures and denied microphone access. Builds verify compilation/bundling, not dispatch.
 
-This is a continuation of the team's earlier Aarogya Raksha work for SIH, with a subsequent college CCSA adaptation. Hack for Good work in this repository includes the independent baseline, authenticated ElevenLabs voice layer, command routing, security corrections, tests and this documentation. See [development audit](docs/HFG_AUDIT.md) for the evidence and remaining gaps. Git commit dates are the actual HFG work dates. The code uses Firebase, React, Vite, Google Maps, Gemini, ElevenLabs, Capacitor and Python ML libraries. AI coding assistance was used for implementation and review; generated code was checked against source and tests.
+No ambulance response times, lives saved, mortality reduction, physical crash accuracy, uptime or hospital participation are claimed. Rain, darkness, rural connectivity, mounting drift, vibration false positives, battery exhaustion and browser background suspension remain untested. Elapsed time is neither a survival deadline nor an ambulance ETA.
 
-Team names and LinkedIn profile links must be provided by the team before final hackathon submission; they are intentionally not invented here. No licence file was present in the original source snapshot; reuse rights should be confirmed by the original team before third-party distribution.
+Known gaps: broad signed-in collaboration rules, non-atomic multi-device duplication checks, browser-dependent escalation, missing HTTP helmet firmware and transient local SOS records. The seeded hospital queue is a separate demonstration, not proof of a live patient-to-hospital connection. [Safety limits](docs/SECURITY.md).
+
+## 07. Demo and Pitch Links
+
+| Artifact | Status |
+| --- | --- |
+| Road safety demo, maximum 2 minutes | **Pending — final Google Drive URL required** |
+| Road Safety Hackathon pitch deck | **Pending — final Google Drive URL required** |
+| Idea submission document | **Pending — team-reviewed document / URL required** |
+| Repository ZIP | `git archive --format=zip --output=../RSH-submission.zip HEAD`; upload URL **pending** |
+
+The old HFG pitch/script are historical artifacts, not this event's submission. No new deck or video was created. [Submission checklist](docs/submission-checklist.md).
+
+## 08. Team
+
+Repository owner: [anushkayadav0901](https://github.com/anushkayadav0901). Current RSH member names, roles, individual contributions and LinkedIn links are **pending team confirmation**. Previous event membership is not assumed to carry over. Complete this section before submission.
+
+## Novelty and Innovation
+
+The contribution is the connected workflow: IoT-triggered incident input, accessible voice, cancellable automation, emergency medical context and hospital-side visibility. Individual technologies are established. The hypothesis is that connected handoffs reduce interaction friction and information loss compared with separate tools; no comparative user study has been conducted.
+
+## Road Safety Impact
+
+Measure event-to-SOS latency, SOS-to-record latency, cancellation success, information completeness, location availability and emergency task completion under network loss. Record scenario denominators, median/p95 and failures; separate same-device monotonic timing from cross-device timestamps. These are pilot measures, not achieved outcomes. [Measurement methods](docs/road-safety-impact.md).
+
+## Problem Evidence
+
+The [organizer's statement](https://coers.iitm.ac.in/road-safety-hackathon-2027/) reports 2024 road-death shares of **46.2% two-wheeler occupants**, **20.6% pedestrians**, **70.8% rural areas**, and severity of **36.3 deaths per 100 accidents**, versus **21.6 in 2005**. The indexed executive summary of [MoRTH Road Accidents in India 2024](https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%20-%202024.pdf) corroborates the road-user shares. Direct PDF retrieval failed during the audit; the rural/historical figures retain organizer attribution rather than a claim of independent table verification. These national statistics are not prototype outcomes.
+
+## Feasibility and Adoption
+
+Begin with consenting riders, a stationary rig/controlled site, synthetic identities and a hospital observer. Validate mounting, power, cancellation and network failure before supervised riding; never induce a real crash. Hospitals/trauma centres, road-safety authorities, highway operators, delivery fleets, rider communities and emergency-response organizations are possible stakeholders, not confirmed partners. Training, consent, incident ownership, connectivity and an operating budget are prerequisites. [Staged pilot and costs](docs/feasibility-and-pilot.md).
+
+## Scalability
+
+Per-user helmet documents and modular views could support expansion, but two-second polling means approximately **1,800 writes per rider-hour** before other activity. Subscriber reads, bandwidth, browser lifecycle, query limits, concurrency and staff authorization must be measured. District/state expansion needs institution onboarding, jurisdiction-aware routing and language/accessibility testing. Unlimited scale and multi-region availability are not demonstrated.
+
+## Safety, Privacy and Reliability
+
+Auth and owner-scoped patient/storage rules exist; emergency collaboration rules need participant membership and emulator tests. Use synthetic medical information only. Voice secrets stay server-side; third-party audio processing needs user awareness. Manual SOS, cancellation and emergency-call controls remain available when AI/voice fails. The app does not automatically call government services. It is not a certified dispatch or diagnostic system. [Security review](docs/SECURITY.md).
+
+## Project Evolution
+
+RSH continues the team's earlier SIH, college cloud-computing and HFG prototype. The independent baseline came from HFG `3060b00`; subsequent commits record actual adaptations, not a claim that inherited work was developed during this challenge. [Provenance audit](docs/PROJECT_EVOLUTION.md).
+
+Credits: React, TypeScript, Vite, Tailwind, Firebase, Capacitor, ElevenLabs, Google Gemini/Maps and Python dependencies retain upstream licences. Dataset credits are in the ML guide. AI coding assistance was used with source/test review. The baseline has no project licence; confirm team distribution rights before submission.

@@ -1,3 +1,5 @@
+> RSH retains authenticated ElevenLabs and Kaya code. No paid API calls were run for this adaptation. Manual SOS and text fallback remain the credential-free evaluator path. [Setup](DEPLOYMENT.md).
+
 # Kaya and voice interaction
 
 ## Action tools

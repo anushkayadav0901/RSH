@@ -1,7 +1,24 @@
-# Emergency workflow
+# Emergency workflow and RSH changes
 
-The patient may tap SOS, say an explicit SOS command to Kaya, or arrive from the helmet crash watcher. All three reach the existing SOS page. It starts a cancellable countdown; cancellation returns without creating a request. If the countdown finishes, the app attempts to create a Firestore SOS request and associated timeline/alert records. Helper and hospital views can observe and update incident state through their configured data paths.
+Manual button, voice command, simulation and helmet telemetry have distinct origin labels. Local demo always displays synthetic context. Existing hardware/mobile source fields remain compatible; optional origin and detection time are added. A route flag does not certify physical hardware.
 
-The app shows location, Medical ID, status, tracking and messaging controls where data is available. Actual response depends on live authenticated participants, location permission, a configured Firebase project and deployed rules. The project does not place a 112/108 phone call or guarantee ambulance/hospital acknowledgement. The active-request check is not an atomic cross-device lock. Avoid using real patient data or sending test alerts to real responders.
+Elapsed time uses the valid supplied detection timestamp or route initiation time. It is never a survival deadline or ambulance ETA. The watcher carries event time; critical live readings use detection time. Escalation now uses mapped timestamps instead of resetting its reference time every interval.
 
-See [sequence diagram C](ARCHITECTURE.md), [security limitations](SECURITY.md) and the [demo script](HFG_DEMO_SCRIPT.md).
+## Lifecycle
+
+- Manual SOS starts the existing ten-second screen countdown; Send help now skips the delay.
+- Helmet events must be fresh (0–60 seconds), not future-dated or repeated. Live critical readings retain the two-reading debounce.
+- Countdown reuse now promotes the record to active; active records remain reused.
+- Coordinates must be finite and within valid bounds. Zero is valid; absent/invalid coordinates remain null.
+- Cancellation sets the synchronous guard before navigation and attempts configured request cancellation.
+- Save failure is shown as failure. A saved record is not proof of accepted response.
+
+## Demo
+
+Use blank Firebase values and a synthetic profile. In /#/admin set impact 4.2 G and tilt 120 degrees, then start the engine. The simulator skips cloud writes locally and opens the existing SOS screen. Cancel and verify navigation. Repeat manually and allow the countdown to finish to inspect the synthetic state. Do not dial telephone links.
+
+Hospital fixtures are independent synthetic examples. Buttons change prototype records, not real dispatch. Local SOS objects are transient. See [tests](TESTING.md).
+
+## Remaining gaps
+
+Duplicate prechecks are not atomic across devices. Cancellation during a remote create can race. Background tabs can pause timers. Cloud delivery, push and remote cancellation remain unverified. The inherited live-telemetry path needs timestamp/unit calibration and integration testing.
